@@ -1,0 +1,116 @@
+
+
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>oggi otto 知識習得クイズ 100</title>
+    <style>
+        :root {
+            --primary-color: #a68d60; /* oggi otto風のゴールドベージュ */
+            --bg-color: #f9f7f2;
+            --text-color: #4a4a4a;
+        }
+        body { font-family: 'Helvetica Neue', Arial, sans-serif; background-color: var(--bg-color); color: var(--text-color); margin: 0; display: flex; flex-direction: column; align-items: center; }
+        .container { width: 90%; max-width: 600px; background: white; margin-top: 50px; padding: 20px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); text-align: center; }
+        h1 { color: var(--primary-color); font-size: 1.5rem; border-bottom: 2px solid var(--primary-color); padding-bottom: 10px; }
+        .btn { display: block; width: 100%; padding: 15px; margin: 10px 0; background-color: white; border: 2px solid var(--primary-color); border-radius: 10px; cursor: pointer; transition: 0.3s; font-size: 1rem; }
+        .btn:hover { background-color: var(--primary-color); color: white; }
+        #question { font-weight: bold; margin-bottom: 20px; font-size: 1.1rem; min-height: 3em; display: flex; align-items: center; justify-content: center; }
+        .hidden { display: none; }
+        #progress { font-size: 0.9rem; color: #888; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="container" id="start-screen">
+    <h1>oggi otto <br>製品知識習得クイズ</h1>
+    <p>100問のデータベースから<br>ランダムで20問出題されます</p>
+    <button class="btn" onclick="startQuiz()">クイズを始める</button>
+</div>
+
+<div class="container hidden" id="quiz-screen">
+    <div id="progress">第 1 問 / 20</div>
+    <div id="question">問題がここに表示されます</div>
+    <div id="choices"></div>
+</div>
+
+<div class="container hidden" id="result-screen">
+    <h1>結果発表</h1>
+    <p id="score-text"></p>
+    <button class="btn" onclick="location.reload()">もう一度挑戦する</button>
+</div>
+
+<script>
+// 問題データ (100問の一部を抜粋して構成。実際はここを100個に増やします)
+const allQuestions = [
+    { q: "oggi ottoのキャッチコピーとして有名なのは？", a: "魔法のシャンプー", c: ["至高のシャンプー", "奇跡のシャンプー", "魔法のシャンプー"] },
+    { q: "セラム(シャンプー)に含まれる美容液成分の割合は？", a: "40%以上", c: ["20%以上", "40%以上", "60%以上"] },
+    { q: "細毛・軟毛の方に適したセラムのタイプは？", a: "スムース", c: ["スムース", "モイスチャー", "ボリューム"] },
+    { q: "多毛・クセ毛で広がりを抑えたい方に適したタイプは？", a: "モイスチャー", c: ["スムース", "モイスチャー", "ボリューム"] },
+    { q: "セラムに含まれるPPT(加水分解タンパク)の主な役割は？", a: "髪の内部補修", c: ["髪の表面を固める", "髪の内部補修", "頭皮の除菌"] },
+    { q: "oggi ottoの香りのベースは何？", a: "エッセンシャルオイル", c: ["合成香料", "エッセンシャルオイル", "無香料"] },
+    { q: "アウトバスの「ミスト」が最も適しているのは？", a: "サラサラ・補修", c: ["サラサラ・補修", "しっとり・保水", "ツヤ・バリア"] },
+    { q: "アウトバスの「ミルキィ」が最も適しているのは？", a: "しっとり・保水", c: ["サラサラ・補修", "しっとり・保水", "ツヤ・バリア"] },
+    { q: "アウトバスの「オイル」が最も適しているのは？", a: "ツヤ・バリア", c: ["サラサラ・補修", "しっとり・保水", "ツヤ・バリア"] },
+    { q: "髪質やダメージに合わせて選ぶトリートメントの仕組みを何と呼ぶ？", a: "オーダーメイド", c: ["オーダーメイド", "一律処方", "クイックケア"] },
+    // ...ここに100問まで追加可能
+];
+
+let currentQuestions = [];
+let currentIndex = 0;
+let score = 0;
+
+function startQuiz() {
+    // 100問からランダムに20問選ぶ
+    currentQuestions = allQuestions.sort(() => 0.5 - Math.random()).slice(0, 20);
+    currentIndex = 0;
+    score = 0;
+    document.getElementById('start-screen').classList.add('hidden');
+    document.getElementById('quiz-screen').classList.remove('hidden');
+    showQuestion();
+}
+
+function showQuestion() {
+    const qData = currentQuestions[currentIndex];
+    document.getElementById('progress').innerText = `第 ${currentIndex + 1} 問 / 20`;
+    document.getElementById('question').innerText = qData.q;
+    const choicesDiv = document.getElementById('choices');
+    choicesDiv.innerHTML = '';
+    
+    qData.c.forEach(choice => {
+        const btn = document.createElement('button');
+        btn.className = 'btn';
+        btn.innerText = choice;
+        btn.onclick = () => checkAnswer(choice);
+        choicesDiv.appendChild(btn);
+    });
+}
+
+function checkAnswer(choice) {
+    if (choice === currentQuestions[currentIndex].a) {
+        score++;
+        alert("正解！");
+    } else {
+        alert("残念！正解は: " + currentQuestions[currentIndex].a);
+    }
+    
+    currentIndex++;
+    if (currentIndex < 20) {
+        showQuestion();
+    } else {
+        showResult();
+    }
+}
+
+function showResult() {
+    document.getElementById('quiz-screen').classList.add('hidden');
+    document.getElementById('result-screen').classList.remove('hidden');
+    document.getElementById('score-text').innerText = `20問中 ${score} 問正解でした！`;
+}
+</script>
+
+</body>
+</html>
